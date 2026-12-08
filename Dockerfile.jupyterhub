@@ -7,6 +7,7 @@ FROM quay.io/jupyterhub/jupyterhub:latest
 RUN python3 -m pip install --no-cache-dir \
     dockerspawner \
     jupyterhub-nativeauthenticator \
+    jupyterhub-idle-culler \
     oauthenticator
 
 RUN apt-get update && apt-get install -y libnss-sss libpam-sss sssd-tools && rm -rf /var/cache/apt/archives /var/lib/apt/lists/*

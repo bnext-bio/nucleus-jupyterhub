@@ -24,6 +24,13 @@ c.JupyterLabTemplates.include_default = False
 c.JupyterLabTemplates.include_core_paths = True
 c.JupyterLabTemplates.template_label = "Template"
 
+# Kernel culling: shut down kernels that have been idle (no execution activity)
+# for longer than cull_idle_timeout. Busy kernels (long-running cells) are kept.
+c.MappingKernelManager.cull_idle_timeout = 48 * 60 * 60  # seconds idle before culling
+c.MappingKernelManager.cull_interval = 5 * 60  # how often to check, in seconds
+c.MappingKernelManager.cull_busy = False  # never kill a kernel mid-execution
+c.MappingKernelManager.cull_connected = False  # cull even if a browser tab is still open
+
 # File config
 c.ContentsManager.allow_hidden = True
 c.FileContentsManager.always_delete_dir = True

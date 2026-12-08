@@ -3,6 +3,7 @@
 
 # Configuration file for JupyterHub
 import os
+import sys
 
 from jupyterhub.orm import User, Group
 from jupyterhub.app import JupyterHub
@@ -119,5 +120,31 @@ c.JupyterHub.load_roles = [
     {
         "name": "user",
         "scopes": ["self", "shares!user", "read:users:name", "read:groups:name"],
+    },
+    {
+        "name": "jupyterhub-idle-culler-role",
+        "scopes": [
+            "list:users",
+            "read:users:activity",
+            "read:servers",
+            "delete:servers",
+        ],
+        "services": ["jupyterhub-idle-culler-service"],
+    },
+]
+
+# Idle culler: stop single-user servers with no activity for a week.
+# Containers are removed on stop (DockerSpawner.remove), but the named home
+# volume and host mounts persist, so nothing on disk is lost.
+c.JupyterHub.services = [
+    {
+        "name": "jupyterhub-idle-culler-service",
+        "command": [
+            sys.executable,
+            "-m",
+            "jupyterhub_idle_culler",
+            "--timeout=604800",  # 7 days, in seconds
+            "--cull-every=3600",  # check hourly
+        ],
     },
 ]
