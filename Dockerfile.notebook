@@ -131,6 +131,21 @@ RUN git clone --depth=1 https://github.com/mattmc3/antidote.git /opt/antidote
 RUN curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh -s -- --bin-dir /usr/local/bin --man-dir /usr/local/share/man \
   && rm -rf /tmp/*
 
+# Julia
+# Shared depot under /opt/julia (group-writable, like /opt/uv) so packages
+# preinstalled at build time are visible to every user.
+ARG JULIA_VERSION=1.13.3
+ENV JULIA_DEPOT_PATH=/opt/julia \
+    JULIA_PKGDIR=/opt/julia
+RUN arch=$(arch) \
+  && case "${arch}" in x86_64) jarch=x64 ;; aarch64) jarch=aarch64 ;; *) echo "unsupported arch ${arch}" && exit 1 ;; esac \
+  && minor=$(echo "${JULIA_VERSION}" | cut -d. -f1,2) \
+  && mkdir -p /opt/julia-${JULIA_VERSION} \
+  && curl -fsSL "https://julialang-s3.julialang.org/bin/linux/${jarch}/${minor}/julia-${JULIA_VERSION}-linux-${arch}.tar.gz" \
+     | tar -xzf - -C /opt/julia-${JULIA_VERSION} --strip-components=1 \
+  && ln -s /opt/julia-${JULIA_VERSION}/bin/julia /usr/local/bin/julia \
+  && mkdir -p /opt/julia && chown $NB_USER:users /opt/julia && chmod g+ws /opt/julia
+
 # Typst
 # COPY --from=builder /root/.cargo/bin/typst /usr/local/bin/typst https://github.com/typst/typst/releases/download/v0.14.2/typst-x86_64-unknown-linux-musl.tar.xz
 
@@ -187,6 +202,13 @@ RUN --mount=type=cache,target=/home/$NB_USER/.cache,uid=$NB_UID,gid=$NB_GID \
 RUN --mount=type=cache,target=/home/$NB_USER/.cache,uid=$NB_UID,gid=$NB_GID \
   umask 002  \
   && if [ -n "${EXTRA_PACKAGES}" ]; then uv pip install --system ${EXTRA_PACKAGES}; fi
+
+# Julia kernel: install IJulia into the shared depot, then move the kernelspec
+# out of $HOME (which may be a mounted volume) into the conda prefix.
+RUN umask 002 \
+  && julia -e 'using Pkg; Pkg.add("IJulia"); Pkg.precompile(); using IJulia; installkernel("Julia")' \
+  && mv /home/$NB_USER/.local/share/jupyter/kernels/julia* /opt/conda/share/jupyter/kernels/ \
+  && chmod -R g+w /opt/julia
 
 # Claude code and AI connectors
 RUN --mount=type=cache,target=/home/$NB_USER/.npm,uid=$NB_UID,gid=$NB_GID \
