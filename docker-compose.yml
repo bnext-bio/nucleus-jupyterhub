@@ -26,7 +26,8 @@ services:
       HUB_LOG_LEVEL: ${HUB_LOG_LEVEL:-INFO}
       HUB_HOSTNAME: ${HUB_HOSTNAME:-hub}
       HUB_NETWORK_NAME: ${HUB_NETWORK:-jupyterhub_default}
-      HUB_NOTEBOOK_IMAGE: nucleushub-notebook:latest
+      HUB_NOTEBOOK_IMAGE: ${HUB_NOTEBOOK_IMAGE:-nucleushub-notebook:latest}
+      HUB_NOTEBOOK_PULL_POLICY: ${HUB_NOTEBOOK_PULL_POLICY:-}
       HUB_NOTEBOOK_DIR: /home/jovyan/
       HUB_OAUTH_CLIENT_ID: ${HUB_OAUTH_CLIENT_ID}
       HUB_OAUTH_CLIENT_SECRET: ${HUB_OAUTH_CLIENT_SECRET}

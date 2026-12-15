@@ -63,6 +63,12 @@ class NestedHomeSpawner(SystemUserSpawner):
 c.JupyterHub.spawner_class = NestedHomeSpawner
 
 c.DockerSpawner.image = os.environ["HUB_NOTEBOOK_IMAGE"]
+# Registry images (e.g. ghcr.io/...:internal) are re-checked on every spawn so
+# moving tags pick up new builds; only changed layers are downloaded. Locally
+# built images aren't in a registry, so pulling them would fail the spawn.
+c.DockerSpawner.pull_policy = os.environ.get("HUB_NOTEBOOK_PULL_POLICY") or (
+    "always" if "/" in c.DockerSpawner.image else "ifnotpresent"
+)
 c.DockerSpawner.network_name = os.environ["HUB_NETWORK_NAME"]
 c.DockerSpawner.prefix = "nucleushub"
 
