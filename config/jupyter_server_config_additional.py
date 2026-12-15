@@ -29,7 +29,7 @@ c.JupyterLabTemplates.template_label = "Template"
 c.MappingKernelManager.cull_idle_timeout = 48 * 60 * 60  # seconds idle before culling
 c.MappingKernelManager.cull_interval = 5 * 60  # how often to check, in seconds
 c.MappingKernelManager.cull_busy = False  # never kill a kernel mid-execution
-c.MappingKernelManager.cull_connected = False  # cull even if a browser tab is still open
+c.MappingKernelManager.cull_connected = True  # cull even if a browser tab is still open
 
 # File config
 c.ContentsManager.allow_hidden = True
