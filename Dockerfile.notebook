@@ -220,11 +220,16 @@ RUN umask 002 \
   && mv /home/$NB_USER/.local/share/jupyter/kernels/julia* /opt/conda/share/jupyter/kernels/ \
   && chmod -R g+w /opt/julia
 
-# Claude code and AI connectors
+# Claude Code and AI connectors. Installed globally into /opt/conda rather than
+# via the native installer, which writes to ~/.local and would be hidden by the
+# mounted home volume. Per-user config (~/.claude) still lives in the home dir.
+# Auto-updates are disabled: they'd be lost on container restart anyway, so the
+# version is controlled by rebuilding the image.
+ENV DISABLE_AUTOUPDATER=1
 RUN --mount=type=cache,target=/home/$NB_USER/.npm,uid=$NB_UID,gid=$NB_GID \
     umask 002 \
-    && npm install --prefer-offline --no-audit --no-fund -g @agentclientprotocol/claude-agent-acp @zed-industries/codex-acp \
-    && curl -fsSL https://claude.ai/install.sh | bash
+    && npm install --prefer-offline --no-audit --no-fund -g @anthropic-ai/claude-code @agentclientprotocol/claude-agent-acp \
+    && claude --version
 
 # Repo contents and home overlay: cheap layers, kept last so editing scripts,
 # config or the overlay does not invalidate the dependency installs above.
